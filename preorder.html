@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"> 
+    <Title>Maamo AA2</Title>
+</head>
+<style>
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      background-color: rgb(166, 91, 91);
+    }
+
+    h1 {
+        color: rgb(51, 34, 34);
+        text-align: center;
+    }
+
+    p {
+        text-align: justify;
+    }
+
+    .container {
+      width: 900px;
+      margin: auto;
+      background: white;
+      padding: 35px;
+      margin-top: 50px;
+    }
+
+    input, select {
+      width: 90%;
+      padding: 9px;
+      margin: 10px 0;
+    }
+
+    #terms {
+      width: 20%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #79734d;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #9e9f98;
+    }
+
+    .error {
+      color: rgb(144, 7, 7);
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+</style>
+
+<body>
+
+<div class="container">
+  <h1>Antho-Presko: Development of Biopolymer Film Incorporated with Garcinia mangostana L. Pericarp 
+    Anthocyanins</h1>
+  <p>This project is an intelligent packaging strip developed to detect spoilage in protein-rich 
+    foods such as red meat and seafood. The strip contains anthocyanin, a natural pigment extracted from 
+    the pericarp of Mangosteen, which functions as a pH-sensitive color indicator. 
+    As protein-rich foods spoil, they release ammonia, causing the anthocyanin in the strip to 
+    undergo a visible color change. Through this mechanism, applying an Antho-Presko film strip provides a 
+    simple and accessible method for identifying spoilage in foods that may not display obvious signs 
+    detectable to the naked human eye. </p>
+
+  <div id="errorMsg" class="error" style="color: rgb(104, 4, 4);"></div>
+
+    <form onsubmit="return handleOrder()">
+        <label>Customer Name:</label>
+        <input type="text" id="name">
+
+        <label>Product:</label>
+        <select id="variant">
+        <option value="30 pcs (Php 90)">30 pcs (Php 90)</option>
+        <option value="50 PCS (Php 150)">50 pcs (Php 150)</option>
+        </select>
+
+        <label>Quantity:</label>
+        <input type="number" id="quantity" min="0">
+
+        <label>Pickup Method:</label>
+        <select id="pickup">
+        <option value="Delivery">Delivery</option>
+        <option value="Meetup">Meetup</option>
+        </select>
+
+        <label>Address(if delivered only):</label>
+        <input type="text" id="address">
+
+        <label>
+        <input type="checkbox" id="termsandconditions"> I agree to the terms and conditions.
+        </label>
+        <br><br>
+
+        <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+<script>
+  //COOKIE FUNCTIONS
+
+  // storing the costumers name using cookies
+    function setCookie(name, value, maxAge) {
+        document.cookie = name + "=" + value + "; max-age=" + maxAge;
+    }  
+
+    function getCookie(name) {
+        let cookies = document.cookie.split("; ");
+
+        for (let i = 0; i < cookies.length; i++) {
+        let parts = cookies[i].split("=");
+        if (parts[0] == name) {
+            return parts[1];
+        }
+        }
+        return "";
+    }
+
+
+  //MAIN SUBMIT HANDLER 
+    function handleOrder() {
+
+        let errorMsg = document.getElementById("errorMsg");
+
+  // LOAD PREVIOUS ORDER
+    function loadPreviousOrder() {
+
+  // TODO: Get values
+    let name = document.getElementById("name").value;
+    let product = document.getElementById("variant").value;
+    let quantity = document.getElementById("quantity").value;
+    let pickup = document.getElementById("pickup").value;
+    let address = document.getElementById("address").value;
+    let terms = document.getElementById("terms").checked;
+
+    let errors = [];
+
+  // TODO: Validation
+    if (name == "") errors.push("Name");
+    if (product == "") errors.push("Product");
+    if (quantity == "" || quantity <= 0) errors.push("Quantity");
+    if (pickup == "") errors.push("Pickup");
+    if (pickup == "Delivery" && address == "") errors.push("Address");
+    if (!terms) errors.push("Terms");
+
+  // If invalid: Display appropriate error message
+    if (errors.length > 0) {
+        errorMsg.innerHTML = "Please fill out: " + errors.join(", ");
+        return false;
+    }
+
+  // Otherwise: Store data (cookies + localStorage)
+    setCookie("customerName", name, 3600);
+
+    localStorage.setItem("product", product);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+
+  // Redirect to summary.html
+    window.location.href = "summary.html";
+    return false;
+    }
+
+  //LOAD PREVIOUS ORDER 
+    function loadPreviousOrder() {
+
+  // TODO: Retrieve stored data
+    let name = getCookie("customerName");
+    let product = localStorage.getItem("product");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+
+  // TODO: If no data: Display error message "No previous order data"
+    if (name == "" && product == null) {
+        document.getElementById("errorMsg").innerHTML = "No previous order data";
+        return;
+    }
+
+        document.getElementById("name").value = name;
+        document.getElementById("variant").value = product;
+        document.getElementById("quantity").value = quantity;
+        document.getElementById("pickup").value = pickup;
+        document.getElementById("address").value = address;
+    }
+
+  }
+
+</script>
+</body>
+
+</html>
